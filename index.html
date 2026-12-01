@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AWS re/Start – 10-day tracker</title>
+<style>
+:root{--bg:#f1f4f6;--card:#fff;--ink:#14222e;--mut:#60727f;--line:#d7dfe5;--ac:#0f766e;--ac2:#e8f5f3;--hot:#c2410c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f171d;--card:#17232c;--ink:#e6edf1;--mut:#8ea0ad;--line:#27384443;--ac:#2dd4bf;--ac2:#12332f;--hot:#fb923c}}
+*{box-sizing:border-box}html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif;padding-top:140px}
+#top{position:fixed;top:0;left:0;right:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}
+.row{max-width:860px;margin:auto;display:flex;align-items:center;gap:14px}
+#pct{font-size:44px;font-weight:800;line-height:1;color:var(--ac);min-width:112px;font-variant-numeric:tabular-nums}
+#bar{flex:1;height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+#bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .3s}
+#sub{font-size:12px;color:var(--mut);max-width:860px;margin:4px auto 0}
+nav{max-width:860px;margin:8px auto 0;display:flex;gap:6px}
+nav button{flex:1;padding:8px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{max-width:860px;margin:auto;padding:12px 14px 60px}
+details,.day{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 10px}
+summary{padding:11px 14px;cursor:pointer;display:flex;gap:10px;align-items:center;font-weight:600}
+summary span.n{margin-left:auto;font-size:12px;color:var(--mut);font-weight:500;white-space:nowrap}
+summary.full{color:var(--ac)}
+.it{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 14px;color:var(--ink);font:inherit;cursor:pointer}
+.it:hover{background:var(--ac2)}
+.bx{flex:none;width:20px;height:20px;border:2px solid var(--mut);border-radius:5px;display:grid;place-items:center;font-size:13px;color:#fff}
+.it.d .bx{background:var(--ac);border-color:var(--ac)}.it.d .t{color:var(--mut);text-decoration:line-through}
+h3{margin:18px 2px 8px;font-size:13px;color:var(--mut)}
+.day{padding:14px}.day.today{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+.day h2{margin:0;font-size:17px;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.day small{color:var(--mut);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{font-size:12px;padding:3px 9px;border-radius:12px;background:var(--ac2);border:1px solid var(--line)}.chip.d{background:var(--ac);color:#fff}
+.mini{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.mini i{display:block;height:100%;background:var(--ac)}
+.tip{margin:10px 0 0;color:var(--mut);font-size:13px}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.b{padding:7px 12px;border-radius:8px;border:1px solid var(--ac);background:none;color:var(--ac);font:inherit;font-weight:600;cursor:pointer}
+.b.s{background:var(--ac);color:#fff}
+.set{display:flex;gap:10px;align-items:center;margin:0 0 12px;flex-wrap:wrap;font-size:14px}
+input[type=date]{font:inherit;padding:5px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+</style></head><body>
+<div id="top"><div class="row"><div id="pct">0%</div><div id="bar"><i></i></div></div>
+<div id="sub"></div>
+<nav><button id="t0" class="on">Tracker</button><button id="t1">Day plan</button></nav></div>
+<main id="m"></main>
+<script>
+const C=[
+["Launch","Agenda|Welcome to AWS re/Start|Learner intake survey|Cloud roles|KC Basic computing concepts|KC Intro to Linux|KC Linux command line|KC Users and groups"],
+["Sandbox","Lab 1 – Sandbox environment"],
+["Part 1 – Instructor videos","What is cloud computing?|Advantages of cloud computing|What is AWS?|AWS services and categories|Intro to networking|Networking concepts|Intro to security|Network hardening|System hardening|Intro to databases|Data interaction and transactions|Creating tables and data types|Inserting data"],
+["Part 1 – Self study","CPE M1 Intro to the cloud + 3 KCs|CPE M2–M4 Compute, Global + KC Infrastructure|TE M1 + KC Services, Shared responsibility|TE M2 Compute + Lab 11 EC2 + KC EC2|CPE M5 / TE M3 Networking + KC|CIDR + Labs 261, 262|KC IP + Labs 265, 266|KC Subnetting + Labs 263, 264|KC VPC + Lab 267 Build VPC, web server"],
+["Part 2 – Self study","CPE M6 / TE M4 Storage + KC S3|CPE M7 / TE M5 Databases + KC|Labs 268–270 + KCs (tables, insert, select)|Labs 271–273 + KCs (search, functions, organize)|Lab 160 + KC Multiple tables|Labs 274, 275 Aurora, DynamoDB + KCs|Lab 162 Challenge RDS|TE M6 Monitoring, LB, Scaling|CPE M9 Security + KC|Labs 276, 277 Hardening + KCs|Lab 278 + KC Data security|PKI + Identity mgmt KCs|Lab 279 IAM + KC AWS IAM|Labs 280, 281 + KC Detection, Analysis|CloudTrail, Config, Trusted Advisor + KCs"],
+["Part 3 – Self study","Security best practices + KC|CPE M8 AI/ML and analytics|CPE M10 + Compliance KC|CPE M11 Pricing + KC|CPE M12–13 Migration, Well-Architected"],
+["AWS Architecture","Overview|Cloud Adoption Framework|Well-Architected Framework|Well-Architected principles|Reliability and high availability|Data center to the cloud|KC AWS Architecture"],
+["Systems Operations","Overview|SysOps on AWS|Troubleshooting knowledge base|IAM review|AWS CLI|Activity 168 – Install CLI|KC System operations"],
+["Tooling and Automation","Overview|Systems Manager|Lab 169|Admin and dev tools|KC Tooling"],
+["Servers","Overview|S3 static website|Activity 170|Computing on AWS|Managing instances|Labs 171, 172 EC2|KC Servers|Elastic Beanstalk|Activity 173"],
+["Scaling and Name Resolution","Overview|Elastic Load Balancing|Labs 174, 175|EC2 Auto Scaling + challenge|Route 53 + CloudFront|Activity 176 Failover|KC Scaling"],
+["Serverless and Containers","Overview|Lambda|Activity 178 + Lab 177|APIs, REST, API Gateway|Step Functions|Containers|KC Serverless"],
+["AWS Database Services","Overview + Intro|Redshift, Aurora, DMS|Migrating to RDS|Activity 179|KC Database services"],
+["AWS Networking Services","Overview|VPC + connectivity options|Securing and troubleshooting|Lab 180|Troubleshoot VPC + Activity 181|KC Networking services"],
+["Storage and Archiving","Overview + cloud storage|EBS + Lab 182|Instance store, EFS|S3, Glacier + Lab 183|Storage Gateway|Working with S3 + Activity 185|Lab 184 Challenge|Transfer Family|KC Storage"],
+["Monitoring and Security","Overview|CloudWatch + deep dive|Lab 186|CloudTrail + Athena|Activity 187|KC Monitoring"],
+["Managing Resource Consumption","Overview|Organizations|Tagging + Lab 188|Billing dashboard|Cost management|Support services|Activity 189|KC Resource consumption"],
+["Automated Deployments","Overview|AMI strategy|Launch templates (+ demo)|IaC, JSON, YAML|CloudFormation + Lab 190|Troubleshoot CFN + Activity 191|KC Deployments|Lab 192 Challenge"],
+["ML and Generative AI","Instructor slides|AI foundations (4 items)|Generative AI and Bedrock (5)|Responsible AI (3)|Applied AI (4)|AI developer tools (6)|Lab 316 SageMaker|Post-cohort survey"],
+["Exam Prep","Exam resources|KC Scenario certification, test strategy|KC Cloud computing, economics, global infra|KC Compute, IAM, VPC|KC Storage, databases, billing|KC Architecting, balancing|Domain 1–4 reviews|Official practice question set"]
+].map(a=>({n:a[0],i:a[1].split("|")}));
+const O=[
+["Professional Skills (optional)","Self-assessment, goals|Career goals, STAR method|Leadership principles|Resume and digital presence|Interviews and hiring process|Networking, elevator pitch|Portfolio project"],
+["Python (optional)","Intro + labs 108–116|Python basics, flow control|Functions, modules|System admin, debugging|DevOps, config mgmt, Lab 141 challenge"],
+["Linux (optional)","Intro, command line, users|Editing, file system, files|Permissions, commands|Processes, services|Bash shell and scripts|Software, logs, Lab 253 challenge"]
+].map(a=>({n:a[0],i:a[1].split("|")}));
+const D=[
+["Foundations kickoff",[0,1,2],[],"Finish Launch and the sandbox first, then the instructor videos."],
+["Cloud, networking, VPC",[3],[],"Lab-heavy: IP, subnets and VPC labs. Do the labs by hand."],
+["Databases, security, IAM",[4],[],"Biggest module. Run each lab, then its KC straight after."],
+["Part 3, architecture, SysOps, tooling",[5,6,7,8],[],"Install and configure the AWS CLI today."],
+["Servers, scaling, serverless",[9,10,11],[],"Lab-heavy. Keep a note of errors you hit."],
+["Databases, networking, storage",[12,13,14],[],"VPC and S3 come up often on the exam."],
+["Monitoring, cost, CloudFormation",[15,16,17],[],"Finish the CloudFormation challenge lab."],
+["AI and machine learning",[18],[],"Lighter day. Redo any KC scored under 80."],
+["Exam prep",[19],[],"Do all four domain reviews and the official practice set."],
+["Optional skills and buffer",[],[0,1,2],"Catch up on anything missed, then resume, Python or Linux."]
+];
+let S={k:0,o:[0,0,0],d:""},open={};
+try{Object.assign(S,JSON.parse(localStorage.getItem("awsrs")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("awsrs",JSON.stringify(S))}catch(e){}};
+const off=[];let T=0;C.forEach(m=>{off.push(T);T+=m.i.length});
+let tab=0;
+const cnt=i=>Math.max(0,Math.min(C[i].i.length,S.k-off[i]));
+function click(g){S.k=g<S.k?g:g+1;save();draw()}
+function clickO(mi,j){S.o[mi]=j<S.o[mi]?j:j+1;save();draw()}
+function mk(n,len,done){return `<summary class="${done==len?"full":""}"><span>${done==len?"✓ ":""}${n}</span><span class="n">${done}/${len}</span></summary>`}
+function draw(){
+const p=Math.round(S.k/T*100);
+document.getElementById("pct").textContent=p+"%";
+document.querySelector("#bar i").style.width=p+"%";
+document.getElementById("sub").textContent=`${S.k} of ${T} core items done · ${T-S.k} left`+(S.d?` · day ${Math.min(10,Math.max(1,Math.floor((Date.now()-new Date(S.d))/864e5)+1))} of 10`:"");
+const y=scrollY;let h="";
+if(tab==0){
+h+=`<p style="color:var(--mut);margin:0 0 10px">Tick any item and everything above it is marked done. Tick a finished item to undo it and everything below.</p>`;
+C.forEach((m,mi)=>{const d=cnt(mi);h+=`<details data-k="c${mi}" ${open["c"+mi]?"open":""}>${mk(m.n,m.i.length,d)}`+m.i.map((t,j)=>`<button class="it ${off[mi]+j<S.k?"d":""}" onclick="click_(${off[mi]+j})"><span class="bx">${off[mi]+j<S.k?"✓":""}</span><span class="t">${t}</span></button>`).join("")+`</details>`});
+h+=`<h3>Optional modules (not counted in the percentage)</h3>`;
+O.forEach((m,mi)=>{const d=S.o[mi];h+=`<details data-k="o${mi}" ${open["o"+mi]?"open":""}>${mk(m.n,m.i.length,d)}`+m.i.map((t,j)=>`<button class="it ${j<d?"d":""}" onclick="clickO(${mi},${j})"><span class="bx">${j<d?"✓":""}</span><span class="t">${t}</span></button>`).join("")+`</details>`});
+}else{
+h+=`<div class="set"><label>Start date <input type="date" id="sd" value="${S.d}"></label><span style="color:var(--mut)">Today’s card is outlined.</span></div>`;
+D.forEach((x,di)=>{let tot=0,dn=0,chips="";
+x[1].forEach(mi=>{const a=cnt(mi),l=C[mi].i.length;tot+=l;dn+=a;chips+=`<span class="chip ${a==l?"d":""}">${C[mi].n} ${a}/${l}</span>`});
+x[2].forEach(mi=>{const a=S.o[mi],l=O[mi].i.length;tot+=l;dn+=a;chips+=`<span class="chip ${a==l?"d":""}">${O[mi].n.replace(" (optional)","")} ${a}/${l}</span>`});
+let ds="",td="";if(S.d){const dt=new Date(S.d);dt.setDate(dt.getDate()+di);ds=dt.toDateString().slice(0,10);if(dt.toDateString()==new Date().toDateString())td="today"}
+h+=`<div class="day ${td}"><h2>Day ${di+1}: ${x[0]} <small>${ds}${dn==tot?" · complete":""}</small></h2><div class="chips">${chips}</div><div class="mini"><i style="width:${Math.round(dn/tot*100)}%"></i></div><p class="tip">${tot} items · ${x[3]}</p><div class="btns"><button class="b s" onclick="fin(${di})">Mark day complete</button></div></div>`});
+}
+const mm=document.getElementById("m");mm.innerHTML=h;
+const sd=document.getElementById("sd");if(sd)sd.onchange=e=>{S.d=e.target.value;save();draw()};
+mm.querySelectorAll("details").forEach(e=>e.ontoggle=()=>{open[e.dataset.k]=e.open});
+scrollTo(0,y);
+document.getElementById("t0").className=tab==0?"on":"";document.getElementById("t1").className=tab==1?"on":"";
+}
+window.click_=click;window.clickO=clickO;
+window.fin=di=>{const x=D[di];if(x[1].length){const l=x[1][x[1].length-1];S.k=Math.max(S.k,off[l]+C[l].i.length)}x[2].forEach(mi=>S.o[mi]=O[mi].i.length);save();draw()};
+document.getElementById("t0").onclick=()=>{tab=0;draw()};
+document.getElementById("t1").onclick=()=>{tab=1;draw();scrollTo(0,0)};
+draw();
+</script></body></html>
